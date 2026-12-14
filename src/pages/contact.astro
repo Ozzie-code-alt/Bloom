@@ -12,7 +12,7 @@ const turnstileSiteKey = import.meta.env.TURNSTILE_SITE_KEY || "1x00000000000000
 	description="Let's talk. Tell us about your project and we'll get back to you."
 >
 	<main class="flex-1 bg-ink">
-		<script is:inline async defer src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>
+		<script is:inline defer src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>
 
 		<Header />
 
@@ -90,7 +90,7 @@ const turnstileSiteKey = import.meta.env.TURNSTILE_SITE_KEY || "1x00000000000000
 						</button>
 					</div>
 
-					<div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="dark" data-size="invisible"></div>
+					<div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="dark" data-appearance="interaction-only"></div>
 
 					<div
 						id="form-success"
