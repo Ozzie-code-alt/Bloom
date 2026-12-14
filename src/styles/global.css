@@ -109,14 +109,17 @@
 	grid-area: 1 / 1;
 }
 
-/* Glow layer (bottom) */
-.hero-headline__layer--base {
-	text-shadow: 0 -0.0715em 0.586em rgba(169, 225, 255, 0.3);
-}
-
-/* Soft/blur layer (top) */
-.hero-headline__layer--soft {
-	filter: blur(0.013em);
+/* The clipped-text layers stay filter/shadow-free: WebKit (all iOS/iPadOS
+   browsers, Chrome included) breaks background-clip:text when filters are
+   present in their subtree, and paints text-shadow OVER the transparent
+   fill — the glow reads as a blur/wash over the text on iPads. The glow is
+   therefore a separate layer of PLAIN text — filtering that is safe.
+   Values replicate the original text-shadow: color rgba(169,225,255,.3),
+   y-offset -0.0715em, blur 0.586em. */
+.hero-headline__layer--glow {
+	color: rgba(169, 225, 255, 0.3);
+	transform: translateY(-0.0715em);
+	filter: blur(0.586em);
 }
 
 .hero-headline .l1 {

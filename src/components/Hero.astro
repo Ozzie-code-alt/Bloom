@@ -4,13 +4,21 @@ import LoopBadge from "../assets/icons/icon-loop.svg";
 ---
 
 <section class="relative isolate flex flex-1 flex-col">
-	<div class="hero-bg absolute inset-0 -z-10" aria-hidden="true"></div>
+	<div class="hero-bg absolute inset-0 isolate" aria-hidden="true">
+		<div class="hero-grain absolute inset-0"></div>
+	</div>
 
-	<div class="flex flex-1 flex-col items-center justify-between gap-[230px] md:gap-[300px]">
+	<div class="relative flex flex-1 flex-col items-center justify-between gap-[230px] md:gap-[300px]">
 		<Header />
 
 		<h1 class="hero-headline anim-rise px-4">
 			<span class="sr-only">Marketing that scales. Strategies that convert.</span>
+
+			<!-- Glow layer: blurred translucent copy of line 1 (Figma glow).
+			     Plain text, no background-clip — the blur filter is WebKit-safe here. -->
+			<span class="hero-headline__layer hero-headline__layer--glow" aria-hidden="true">
+				<span class="l1">Marketing that scales.</span>
+			</span>
 
 			<!-- Sharp layer: line 1 only, per the Figma structure (glow layer covers just the first line) -->
 			<span class="hero-headline__layer hero-headline__layer--base text-gradient-hero" aria-hidden="true">
@@ -39,76 +47,56 @@ import LoopBadge from "../assets/icons/icon-loop.svg";
 </section>
 
 <style>
-	/* CSS-only hero background — two blurred ellipses per the Figma frames
-	   (desktop_background-image_1920px / mobile_background-image_440px).
-	   Values are scaled to vw so the composition tracks viewport width.
-	   Paints with the first frame — no image to download or decode. */
+	/* CSS-only hero background — the Figma's two blurred ellipses rendered as
+	   pure radial gradients (no filter, no pseudo-elements): natively painted
+	   in every engine, so WebKit can't rasterize-filter huge layers or
+	   mis-layer them over the text. Geometry is px-locked to the content; the
+	   horizontal radius (150vw) keeps the viewport inside the solid core, and
+	   the stops approximate the Gaussian falloff of the Figma blurs.
+	   Layer order: black cap over blue glow over mist base. */
+
+	/* Mobile frame (440px) — px-anchored like the content (fixed 230px gaps):
+	   black cap edge lands 353px from the top; blue glow edge lands 507px. */
 	.hero-bg {
 		overflow: hidden;
-		background: var(--color-mist);
+		background:
+			radial-gradient(ellipse 150vw 509.5px at 50% 10.5px,
+				rgba(7, 7, 7, 1) 0%, rgba(7, 7, 7, 1) 45.4%, rgba(7, 7, 7, 0.84) 56.3%,
+				rgba(7, 7, 7, 0.5) 67.2%, rgba(7, 7, 7, 0.16) 78.1%, rgba(7, 7, 7, 0.02) 89%,
+				rgba(7, 7, 7, 0) 100%),
+			radial-gradient(ellipse 150vw 594.3px at calc(50% - 0.5px) 48px,
+				rgba(10, 171, 255, 1) 0%, rgba(10, 171, 255, 1) 62.1%, rgba(10, 171, 255, 0.84) 69.6%,
+				rgba(10, 171, 255, 0.5) 77.2%, rgba(10, 171, 255, 0.16) 84.8%, rgba(10, 171, 255, 0.02) 92.4%,
+				rgba(10, 171, 255, 0) 100%),
+			var(--color-mist);
 	}
 
-	.hero-bg::before,
-	.hero-bg::after {
-		content: "";
+	/* Fine monochrome grain — dithers the gradient falloff so WebKit's
+	   8-bit rendering doesn't band it into steps (iOS/iPadOS). */
+	.hero-grain {
 		position: absolute;
-		left: 50%;
-		border-radius: 50%;
+		inset: 0;
+		z-index: 1;
+		pointer-events: none;
+		opacity: 0.05;
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 	}
 
-	/* Ellipse 1475 — blue glow (mobile frame: 440px).
-	   Exact Figma color #0AABFF — intentionally NOT --color-blue (#43bffe).
-	   Mobile geometry is px-anchored (like the content: fixed 230px gaps),
-	   taken straight from the 440px frame — identical to the design at 440
-	   and tracking the content at every width below 768px. */
-	.hero-bg::before {
-		width: 312.05vw;
-		height: 918px;
-		transform: translateX(calc(-50% - 0.5px));
-		top: -411px;
-		background: #0aabff;
-		filter: blur(90.2px);
-	}
-
-	/* Ellipse 1474 — black cap, stacked above the blue.
-	   Flat-top block: bottom arc locked to the Figma curvature via fixed-vw
-	   horizontal + fixed-px vertical radii; fixed px height puts the cap's
-	   bottom edge at 353px from the top (design value) at every mobile width,
-	   so the headline always sits on dark and the tagline on white. */
-	.hero-bg::after {
-		width: 303.18vw;
-		border-radius: 0 0 151.59vw 151.59vw / 0 0 342.5px 342.5px;
-		transform: translateX(-50%);
-		top: -80px;
-		height: 433px;
-		background: var(--color-ink);
-		filter: blur(111.3px);
-	}
-
-	/* Desktop frame (1920px) — breakpoint matches the rest of the layout.
-	   Vertical offsets are px-locked to the content (fixed 300px gap + ~238px
-	   tagline below the headline): the cap's edge sits 77px above the
-	   headline's end and the blue band's edge 153px below it — the design's
-	   exact content-relative geometry at 1920, preserved at every width.
-	   top/height reset the mobile px-anchored values. */
+	/* Desktop frame (1920px) — px-locked to the content below the headline
+	   (fixed 300px gap + ~238px tagline): black cap edge lands 615px above
+	   the section bottom; blue glow edge lands 385px above it. */
 	@media (min-width: 768px) {
-		.hero-bg::before {
-			width: 134.06vw;
-			height: 71.3vw;
-			transform: translateX(-50%);
-			top: auto;
-			bottom: 385px;
-			filter: blur(8.44vw);
-		}
-
-		.hero-bg::after {
-			width: 130.31vw;
-			border-radius: 0 0 65.15vw 65.15vw / 0 0 26.59vw 26.59vw;
-			transform: translateX(calc(-50% - 0.94vw));
-			top: -23.96vw;
-			height: auto;
-			bottom: 615px;
-			filter: blur(10.42vw);
+		.hero-bg {
+			background:
+				radial-gradient(ellipse 150vw 810.5px at calc(50% - 18px) calc(100% - 1125.5px),
+					rgba(7, 7, 7, 1) 0%, rgba(7, 7, 7, 1) 38.3%, rgba(7, 7, 7, 0.84) 50.6%,
+					rgba(7, 7, 7, 0.5) 63%, rgba(7, 7, 7, 0.16) 75.3%, rgba(7, 7, 7, 0.02) 87.7%,
+					rgba(7, 7, 7, 0) 100%),
+				radial-gradient(ellipse 150vw 927.5px at 50% calc(100% - 1069.5px),
+					rgba(10, 171, 255, 1) 0%, rgba(10, 171, 255, 1) 56.3%, rgba(10, 171, 255, 0.84) 65%,
+					rgba(10, 171, 255, 0.5) 73.8%, rgba(10, 171, 255, 0.16) 82.5%, rgba(10, 171, 255, 0.02) 91.3%,
+					rgba(10, 171, 255, 0) 100%),
+				var(--color-mist);
 		}
 	}
 </style>
