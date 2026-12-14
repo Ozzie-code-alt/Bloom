@@ -122,6 +122,14 @@
 	filter: blur(0.586em);
 }
 
+/* Soft layer: line 2 rendered soft per the Figma blur layer. Plain text +
+   blur is WebKit-safe; a filter on the gradient-clipped copy is not (and it
+   rasterized visibly blurry on iPads — the old "blurry line 2"). */
+.hero-headline__layer--soft {
+	color: var(--color-ice);
+	filter: blur(0.015em);
+}
+
 .hero-headline .l1 {
 	position: relative;
 	display: inline-block;
@@ -139,18 +147,17 @@
 
 .hero-badge {
 	position: absolute;
-	top: 59%;
+	top: calc(59% - 0.44em); /* was top:59% + translateY(-50% + 0.16em) — no transforms in the clipped subtree (WebKit) */
 	left: calc(110% - 1.2em);
 	width: 1.2em;
 	aspect-ratio: 1;
-	transform: translateY(calc(-50% + 0.16em));
 	color: #f5feff;
 }
 
 @media (max-width: 767px) {
 	.hero-badge {
 		width: 1.4em;
-		top: 47%;
+		top: calc(47% - 0.54em); /* was top:47% + translateY(-50% + 0.16em) */
 		left: calc(110% - 1.4em);
 	}
 }

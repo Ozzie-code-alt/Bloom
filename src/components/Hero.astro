@@ -20,17 +20,21 @@ import LoopBadge from "../assets/icons/icon-loop.svg";
 				<span class="l1">Marketing that scales.</span>
 			</span>
 
-			<!-- Sharp layer: line 1 only, per the Figma structure (glow layer covers just the first line) -->
-			<span class="hero-headline__layer hero-headline__layer--base text-gradient-hero" aria-hidden="true">
+			<!-- Sharp layer: line 1 only. The gradient clip sits on an inner text-only span so
+			     the badge (transformed) is a SIBLING of the clipped element — WebKit breaks
+			     background-clip:text when a transformed descendant is inside it, which is why
+			     line 1 vanished on iPads. -->
+			<span class="hero-headline__layer hero-headline__layer--base" aria-hidden="true">
 				<span class="l1">
-					Marketing that scales.<span class="hero-badge">
+					<span class="text-gradient-hero">Marketing that scales.</span><span class="hero-badge">
 						<LoopBadge class="hero-badge__svg" aria-hidden="true" />
 					</span>
 				</span>
 			</span>
 
-			<!-- Soft layer: blurred copy of BOTH lines — line 2 exists only here (matches Figma blur layer) -->
-			<span class="hero-headline__layer hero-headline__layer--soft text-gradient-hero" aria-hidden="true">
+			<!-- Soft layer: line 2 rendered soft (Figma blur layer — line 2 exists only here).
+			     Plain text + blur is WebKit-safe; a filter on the gradient-clipped copy is not. -->
+			<span class="hero-headline__layer hero-headline__layer--soft" aria-hidden="true">
 				<br />
 				<span class="l2">Strategies that convert.</span>
 			</span>
