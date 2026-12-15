@@ -6,10 +6,14 @@ export const prerender = false;
 // Env — required (see .env.example); the API answers clearly when missing.
 const RESEND_API_KEY = import.meta.env.RESEND_API_KEY as string | undefined;
 const CONTACT_EMAIL = import.meta.env.CONTACT_EMAIL as string | undefined;
-// Sender shown on the email — must be an address on the Resend-verified
-// domain (bloomconsultinggrp.com). Replies go to the visitor via replyTo,
-// so this doesn't need to be a real mailbox.
-const FROM_EMAIL = "Bloom Website <hello@bloomconsultinggrp.com>";
+// Sender: static display name + address (env-overridable for local testing
+// before the domain verifies; production uses the verified-domain default,
+// since Vercel doesn't set FROM_EMAIL). Replies go to the visitor via
+// replyTo, so the address doesn't need to be a real mailbox.
+const FROM_NAME = "Bloom Website";
+const FROM_ADDRESS =
+	(import.meta.env.FROM_EMAIL as string | undefined) ?? "hello@bloomconsultinggrp.com";
+const FROM_EMAIL = `${FROM_NAME} <${FROM_ADDRESS}>`;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
