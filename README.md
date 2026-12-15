@@ -31,6 +31,7 @@ Copy `.env.example` to `.env` and fill them in. `.env` is gitignored — never c
 | `npm run dev`       | Local dev server at `localhost:4321`      |
 | `npm run build`     | Production build to `./dist/`             |
 | `npm run preview`   | Preview the production build locally      |
+| `npm run check`     | Type-check the codebase without running it |
 | `npm run astro ...` | Run Astro CLI commands                    |
 
 ## How the contact form works
