@@ -2,9 +2,6 @@
 import Layout from "../layouts/Layout.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-
-// Public widget key (server-provided; falls back to Cloudflare's test key for local dev)
-const turnstileSiteKey = import.meta.env.TURNSTILE_SITE_KEY || "1x00000000000000000000AA";
 ---
 
 <Layout
@@ -12,8 +9,6 @@ const turnstileSiteKey = import.meta.env.TURNSTILE_SITE_KEY || "1x00000000000000
 	description="Let's talk. Tell us about your project and we'll get back to you."
 >
 	<main class="flex-1 bg-ink">
-		<script is:inline defer src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>
-
 		<Header />
 
 		<section class="px-5 pb-10 pt-10 md:py-[100px]">
@@ -30,6 +25,14 @@ const turnstileSiteKey = import.meta.env.TURNSTILE_SITE_KEY || "1x00000000000000
 					<input
 						type="text"
 						name="_honeypot"
+						tabindex="-1"
+						autocomplete="off"
+						class="sr-only"
+						aria-hidden="true"
+					/>
+					<input
+						type="text"
+						name="_website"
 						tabindex="-1"
 						autocomplete="off"
 						class="sr-only"
@@ -90,8 +93,6 @@ const turnstileSiteKey = import.meta.env.TURNSTILE_SITE_KEY || "1x00000000000000
 						</button>
 					</div>
 
-					<div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="dark" data-appearance="interaction-only"></div>
-
 					<div
 						id="form-success"
 						class="form-status anim-rise hidden rounded-[20px] border border-line bg-white/5 p-4 md:p-5"
@@ -113,8 +114,8 @@ const turnstileSiteKey = import.meta.env.TURNSTILE_SITE_KEY || "1x00000000000000
 						<p class="text-sm font-medium text-white md:text-base">Something went wrong.</p>
 						<p class="mt-2 text-xs font-light leading-[150%] text-ice md:text-sm">
 							Please try again, or email us directly at&nbsp;<a
-								href="mailto:hello@bloomconsulting.com"
-								class="text-blue underline underline-offset-2">hello@bloomconsulting.com</a
+								href="mailto:hello@bloomconsultinggrp.com"
+								class="text-blue underline underline-offset-2">hello@bloomconsultinggrp.com</a
 							>
 						</p>
 					</div>
