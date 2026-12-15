@@ -1,46 +1,53 @@
-# Astro Starter Kit: Basics
+# Bloom Consulting — Website
+
+Marketing site for Bloom Consulting, built with [Astro](https://astro.build) and deployed on [Vercel](https://vercel.com).
+
+- **Stack:** Astro + Tailwind CSS 4
+- **Hosting:** Vercel (serverless)
+- **Contact form:** `/api/contact` serverless function, delivered via [Resend](https://resend.com)
+- **Spam protection:** two honeypots + a time-trap + per-IP rate limiting (no third-party widget)
+
+## Getting started
 
 ```sh
-npm create astro@latest -- --template basics
+npm install
+cp .env.example .env   # then fill in the values
+npm run dev
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Environment variables
 
-## 🚀 Project Structure
+| Variable          | Used by       | Purpose                                                                        |
+| :---------------- | :------------ | :----------------------------------------------------------------------------- |
+| `RESEND_API_KEY`  | `/api/contact` | [Resend API key](https://resend.com/api-keys) — dev key locally, prod key in Vercel |
+| `CONTACT_EMAIL`   | `/api/contact` | Inbox that receives form submissions                                            |
 
-Inside of your Astro project, you'll see the following folders and files:
+Copy `.env.example` to `.env` and fill them in. `.env` is gitignored — never commit real keys.
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
-```
+## Commands
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+| Command             | Action                                    |
+| :------------------ | :---------------------------------------- |
+| `npm run dev`       | Local dev server at `localhost:4321`      |
+| `npm run build`     | Production build to `./dist/`             |
+| `npm run preview`   | Preview the production build locally      |
+| `npm run check`     | Type-check the codebase without running it |
+| `npm run astro ...` | Run Astro CLI commands                    |
 
-## 🧞 Commands
+## How the contact form works
 
-All commands are run from the root of the project, from a terminal:
+1. `src/pages/contact.astro` renders the form; `src/scripts/contact-form.js` validates fields and POSTs JSON
+2. `src/pages/api/contact.ts` re-validates server-side, applying protection in order: per-IP rate limit (5 per 10 min) → two honeypots → time-trap → field validation
+3. On success it sends the enquiry via Resend from `hello@bloomconsultinggrp.com` with `replyTo` set to the visitor, so replying goes straight to them
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+## Deployment (Vercel)
 
-## 👀 Want to learn more?
+- Framework preset: Astro (`@astrojs/vercel` adapter)
+- Required env vars (Production): `RESEND_API_KEY`, `CONTACT_EMAIL`
+- `vercel.json` adds security headers (CSP, X-Frame-Options, …)
+- Sending requires the domain to be verified in Resend (SPF / DKIM / MX DNS records at the registrar)
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+## Notes
+
+- Social links are placeholders (`#`) until the client supplies real profile URLs
+- Privacy Policy and Terms pages are placeholders awaiting client copy

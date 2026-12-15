@@ -11,6 +11,11 @@ const {
 	title,
 	description = "Full-service marketing agency specializing in revenue-driven strategies for high-growth companies. We don't just run ads—we build entire marketing ecosystems that drive sustainable growth.",
 } = Astro.props;
+
+// astro.config.mjs pins the production origin; canonical and share URLs all
+// derive from it so www vs apex never splits search ranking.
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL("/og-image.png", Astro.site).href;
 ---
 
 <!doctype html>
@@ -20,6 +25,7 @@ const {
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>{title}</title>
 		<meta name="description" content={description} />
+		<link rel="canonical" href={canonical} />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" sizes="32x32" />
 		<meta name="generator" content={Astro.generator} />
@@ -27,6 +33,12 @@ const {
 		<meta property="og:type" content="website" />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:image" content={ogImage} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={title} />
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={ogImage} />
 	</head>
 	<body class="flex min-h-svh flex-col bg-ink font-sans text-white antialiased">
 		<slot />

@@ -1,6 +1,7 @@
 // Contact form → POST /api/contact
-// Protection layers: honeypot + time-trap + Cloudflare Turnstile (verified server-side),
-// delivery via Resend. The backend lives in src/pages/api/contact.ts.
+// Protection layers: two honeypots + time-trap + per-IP rate limiting
+// (verified server-side), delivery via Resend. The backend lives in
+// src/pages/api/contact.ts.
 
 function initContactForm() {
 	const form = document.getElementById("contact-form");
@@ -10,6 +11,10 @@ function initContactForm() {
 	const errorPanel = document.getElementById("form-error");
 	const tsField = document.getElementById("form-ts");
 	const submitButton = form.querySelector("button[type='submit']");
+
+	// Time-trap: stamp when the form rendered, so the server can reject
+	// submissions that arrive suspiciously fast (bots).
+	if (tsField) tsField.value = String(Date.now());
 
 	const fields = {
 		name: form.querySelector("#name"),
@@ -71,14 +76,13 @@ function initContactForm() {
 		Object.keys(errors).forEach((key) => setError(key, found[key] || ""));
 		if (Object.keys(found).length > 0) return;
 
-		const tokenInput = form.querySelector("[name='cf-turnstile-response']");
 		const payload = {
 			name: fields.name.value,
 			email: fields.email.value,
 			message: fields.message.value,
 			_honeypot: form.querySelector("[name='_honeypot']").value,
+			_website: form.querySelector("[name='_website']").value,
 			_ts: tsField ? tsField.value : "0",
-			token: tokenInput ? tokenInput.value : "",
 		};
 
 		const originalLabel = submitButton ? submitButton.textContent : "";
