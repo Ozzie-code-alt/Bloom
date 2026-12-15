@@ -109,14 +109,25 @@
 	grid-area: 1 / 1;
 }
 
-/* Glow layer (bottom) */
-.hero-headline__layer--base {
-	text-shadow: 0 -0.0715em 0.586em rgba(169, 225, 255, 0.3);
+/* The clipped-text layers stay filter/shadow-free: WebKit (all iOS/iPadOS
+   browsers, Chrome included) breaks background-clip:text when filters are
+   present in their subtree, and paints text-shadow OVER the transparent
+   fill — the glow reads as a blur/wash over the text on iPads. The glow is
+   therefore a separate layer of PLAIN text — filtering that is safe.
+   Values replicate the original text-shadow: color rgba(169,225,255,.3),
+   y-offset -0.0715em, blur 0.586em. */
+.hero-headline__layer--glow {
+	color: rgba(169, 225, 255, 0.3);
+	transform: translateY(-0.0715em);
+	filter: blur(0.586em);
 }
 
-/* Soft/blur layer (top) */
+/* Soft layer: line 2 rendered soft per the Figma blur layer. Plain text +
+   blur is WebKit-safe; a filter on the gradient-clipped copy is not (and it
+   rasterized visibly blurry on iPads — the old "blurry line 2"). */
 .hero-headline__layer--soft {
-	filter: blur(0.013em);
+	color: var(--color-ice);
+	filter: blur(0.015em);
 }
 
 .hero-headline .l1 {
@@ -136,18 +147,17 @@
 
 .hero-badge {
 	position: absolute;
-	top: 59%;
+	top: calc(59% - 0.44em); /* was top:59% + translateY(-50% + 0.16em) — no transforms in the clipped subtree (WebKit) */
 	left: calc(110% - 1.2em);
 	width: 1.2em;
 	aspect-ratio: 1;
-	transform: translateY(calc(-50% + 0.16em));
 	color: #f5feff;
 }
 
 @media (max-width: 767px) {
 	.hero-badge {
 		width: 1.4em;
-		top: 47%;
+		top: calc(47% - 0.54em); /* was top:47% + translateY(-50% + 0.16em) */
 		left: calc(110% - 1.4em);
 	}
 }
