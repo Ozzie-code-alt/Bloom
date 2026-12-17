@@ -84,11 +84,14 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Hero headline — two stacked layers (sharp + soft) per the Figma design
+   Hero headline — two lines of gradient text (Figma "Headline" style)
+
+   WebKit rule: a background-clip:text element must keep a text-only subtree.
+   Filters, text-shadows and transformed descendants break the clip; filters on
+   ancestors of the clipped element are safe.
 --------------------------------------------------------------------------- */
 
 .hero-headline {
-	display: grid;
 	width: 100%;
 	max-width: 1083px;
 	margin-inline: auto;
@@ -105,49 +108,30 @@
 	}
 }
 
-.hero-headline__layer {
-	grid-area: 1 / 1;
-}
-
-/* The clipped-text layers stay filter/shadow-free: WebKit (all iOS/iPadOS
-   browsers, Chrome included) breaks background-clip:text when filters are
-   present in their subtree, and paints text-shadow OVER the transparent
-   fill — the glow reads as a blur/wash over the text on iPads. The glow is
-   therefore a separate layer of PLAIN text — filtering that is safe.
-   Values replicate the original text-shadow: color rgba(169,225,255,.3),
-   y-offset -0.0715em, blur 0.586em. */
-.hero-headline__layer--glow {
-	color: rgba(169, 225, 255, 0.3);
-	transform: translateY(-0.0715em);
-	filter: blur(0.586em);
-}
-
-/* Soft layer: line 2 rendered soft per the Figma blur layer. Plain text +
-   blur is WebKit-safe; a filter on the gradient-clipped copy is not (and it
-   rasterized visibly blurry on iPads — the old "blurry line 2"). */
-.hero-headline__layer--soft {
-	color: var(--color-ice);
-	filter: blur(0.015em);
-}
-
 .hero-headline .l1 {
 	position: relative;
-	display: inline-block;
+	display: inline-block; /* badge anchor — sizes to the line-1 text at every viewport */
 }
 
-/* Line 2 is ~6% larger in the design (104px vs 98px @1920), same ~109px line box */
+/* Line 2 is ~6% larger in the design (104px vs 98px @1920), same ~109px line box.
+   blur(0.015em) is the Figma soften (2px @1920), applied here so the clipped
+   span inside stays filter-free. */
 .hero-headline .l2 {
+	display: block;
 	font-size: 1.0612em;
 	line-height: 1.049;
+	filter: blur(0.01em);
 }
 
 /* ---------------------------------------------------------------------------
-   Hero badge — decorative glass circle with refresh glyph (static, per design)
+   Hero badge — decorative glass circle with refresh glyph (static, per design).
+   Anchored to .l1 so it tracks the line-1 text at every viewport; top/left
+   offsets only, no transform.
 --------------------------------------------------------------------------- */
 
 .hero-badge {
 	position: absolute;
-	top: calc(59% - 0.44em); /* was top:59% + translateY(-50% + 0.16em) — no transforms in the clipped subtree (WebKit) */
+	top: calc(59% - 0.44em);
 	left: calc(110% - 1.2em);
 	width: 1.2em;
 	aspect-ratio: 1;
@@ -157,7 +141,7 @@
 @media (max-width: 767px) {
 	.hero-badge {
 		width: 1.4em;
-		top: calc(47% - 0.54em); /* was top:47% + translateY(-50% + 0.16em) */
+		top: calc(47% - 0.54em);
 		left: calc(110% - 1.4em);
 	}
 }
