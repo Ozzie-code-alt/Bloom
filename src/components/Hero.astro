@@ -14,29 +14,19 @@ import LoopBadge from "../assets/icons/icon-loop.svg";
 		<h1 class="hero-headline anim-rise px-4">
 			<span class="sr-only">Marketing that scales. Strategies that convert.</span>
 
-			<!-- Glow layer: blurred translucent copy of line 1 (Figma glow).
-			     Plain text, no background-clip — the blur filter is WebKit-safe here. -->
-			<span class="hero-headline__layer hero-headline__layer--glow" aria-hidden="true">
-				<span class="l1">Marketing that scales.</span>
-			</span>
-
-			<!-- Sharp layer: line 1 only. The gradient clip sits on an inner text-only span so
-			     the badge (transformed) is a SIBLING of the clipped element — WebKit breaks
-			     background-clip:text when a transformed descendant is inside it, which is why
-			     line 1 vanished on iPads. -->
-			<span class="hero-headline__layer hero-headline__layer--base" aria-hidden="true">
-				<span class="l1">
-					<span class="text-gradient-hero">Marketing that scales.</span><span class="hero-badge">
-						<LoopBadge class="hero-badge__svg" aria-hidden="true" />
-					</span>
+			<!-- Gradient text + badge. WebKit rule: a background-clip:text element needs a
+			     text-only subtree — filters, shadows and transformed elements stay outside
+			     it. The badge is a sibling; filters live on ancestors (anim-rise, .l2). -->
+			<span class="l1" aria-hidden="true">
+				<span class="text-gradient-hero">Marketing that scales.</span><span class="hero-badge">
+					<LoopBadge class="hero-badge__svg" aria-hidden="true" />
 				</span>
 			</span>
 
-			<!-- Soft layer: line 2 rendered soft (Figma blur layer — line 2 exists only here).
-			     Plain text + blur is WebKit-safe; a filter on the gradient-clipped copy is not. -->
-			<span class="hero-headline__layer hero-headline__layer--soft" aria-hidden="true">
-				<br />
-				<span class="l2">Strategies that convert.</span>
+			<!-- Line 2: gradient text with the Figma soften. The blur sits on this wrapper —
+			     an ancestor of the clipped span, where filters are safe. -->
+			<span class="l2" aria-hidden="true">
+				<span class="text-gradient-hero">Strategies that convert.</span>
 			</span>
 		</h1>
 
