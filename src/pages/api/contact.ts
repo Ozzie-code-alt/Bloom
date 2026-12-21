@@ -125,5 +125,36 @@ export const POST: APIRoute = async ({ request }) => {
 		return json({ ok: false, error: "Message could not be sent. Please try again." }, 500);
 	}
 
+	// Confirmation copy to the visitor. The enquiry is already delivered, so a
+	// failed confirmation must never fail the form — log it and move on.
+	sendConfirmation(resend, name, email, message).catch((err) =>
+		console.error("Confirmation delivery failed:", err)
+	);
+
 	return json({ ok: true });
 };
+
+// "We got your message" copy sent to the visitor, echoing what they submitted
+// so they have a record of it. Replies to it route to CONTACT_EMAIL via
+// replyTo. Failures are logged by the caller, never surfaced to the form.
+async function sendConfirmation(resend: Resend, name: string, email: string, message: string) {
+	const { error } = await resend.emails.send({
+		from: FROM_EMAIL,
+		to: email,
+		replyTo: CONTACT_EMAIL,
+		subject: "Thanks for reaching out — we've got your message",
+		text:
+			`Hi ${name},\n\n` +
+			`Thanks for getting in touch with Bloom. We've received your message ` +
+			`and will get back to you at this address as soon as we can.\n\n` +
+			`Here's what you sent us:\n\n` +
+			`---\n${message}\n---\n\n` +
+			`Talk soon,\n` +
+			`The Bloom team\n\n` +
+			`(You're receiving this because you submitted the contact form at bloomconsultinggrp.com.)`,
+	});
+
+	if (error) {
+		throw new Error(`Resend rejected the confirmation email: ${error.message}`);
+	}
+}
